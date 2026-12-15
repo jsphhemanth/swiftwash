@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swiftwash | Touchless car wash planned for Hyderabad</title>
+<meta name="description" content="Swiftwash is planning a touchless in-bay rollover car wash in Hyderabad, designed to recycle at least 70% of its wash water.">
+<meta name="robots" content="noai, noimageai">
+<meta name="copyright" content="© 2026 Swiftwash. All rights reserved.">
+<link rel="canonical" href="https://jsphhemanth.github.io/swiftwash/">
+<meta property="og:title" content="Swiftwash">
+<meta property="og:description" content="A touchless in-bay rollover car wash, planned for Hyderabad.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jsphhemanth.github.io/swiftwash/">
+<meta name="theme-color" content="#15181a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2315181a'/%3E%3Cpath d='M8 4h16v24l-2.7-2-2.6 2-2.7-2-2.7 2-2.6-2L8 28z' fill='%23f3efe4'/%3E%3Cpath d='M11 10h10M11 14h10M11 18h6' stroke='%2324262a' stroke-width='1.4'/%3E%3C/svg%3E">
+<style>
+:root{--asphalt:#15181a;--asphalt2:#1c2023;--line:#c9d1d4;--dim:#7f8a90;--water:#6fc3e0;--paper:#f3efe4;--ink:#23252a;--faint:#5d5f63;--rule:#8d8a80;--amber:#e2b45a;--z:9px;
+--mono:ui-monospace,"SF Mono","Cascadia Mono","Roboto Mono",Menlo,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--asphalt);color:#e6eaec;font-family:var(--mono);font-size:15px;line-height:1.55;overflow-x:hidden}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.skip{position:absolute;left:-999px;top:0;background:var(--paper);color:var(--ink);padding:8px;z-index:20}
+.skip:focus{left:8px}
+.mono-cap{font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+
+/* ---------- wash scene ---------- */
+.wash{position:relative;height:760vh}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--asphalt)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;inset:0;pointer-events:none;padding:18px 22px;display:flex;flex-direction:column;justify-content:space-between}
+.hud-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.brand{font-weight:700;letter-spacing:.34em;font-size:18px;padding-left:.34em}
+.brand small{display:block;font-weight:400;letter-spacing:.24em;font-size:11px;color:var(--dim)}
+.beta{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#b9c2c6;border:1px dashed #556065;padding:3px 9px;white-space:nowrap}
+.intro{position:absolute;left:22px;top:96px;max-width:420px}
+.intro h1{font-size:clamp(24px,3.4vw,40px);line-height:1.2;margin:10px 0 12px;font-weight:700;letter-spacing:-.01em}
+.intro p{margin:0;color:#b9c2c6;max-width:380px}
+.scrollhint{margin-top:22px;font-size:12px;letter-spacing:.18em;color:var(--dim)}
+.scrollhint::after{content:"";display:block;width:1px;height:34px;background:#556065;margin-top:8px}
+.carcap{position:absolute;left:22px;bottom:118px;opacity:0;transition:opacity .25s}
+.carcap .car{font-size:13px;letter-spacing:.18em;color:#e6eaec}
+.carcap .demo{font-size:11.5px;letter-spacing:.08em;color:var(--dim);font-style:italic}
+.carcap .size{font-size:11.5px;letter-spacing:.08em;color:#b9c2c6}
+.stages{position:absolute;right:22px;top:50%;transform:translateY(-50%);width:min(300px,30vw);list-style:none;margin:0;padding:0}
+.stages li{border-top:1px solid #2c3236;padding:10px 0 10px 14px;position:relative;opacity:.38;transition:opacity .25s}
+.stages li::before{content:"";position:absolute;left:0;top:17px;width:6px;height:6px;border:1px solid #556065;background:transparent}
+.stages li.on{opacity:1}
+.stages li.on::before{background:var(--water);border-color:var(--water)}
+.stages li.done{opacity:.7}
+.stages .nm{display:block;font-size:13px;letter-spacing:.2em;font-weight:700}
+.stages .ft{display:block;font-size:12px;color:#aeb7bb;margin-top:3px;line-height:1.45}
+.stages .tg{color:var(--amber)}
+
+/* water panel */
+.water{position:absolute;left:22px;bottom:18px;width:min(520px,calc(100% - 44px));display:grid;grid-template-columns:1fr auto;gap:6px 18px;align-items:end;font-size:12px}
+.meter .lbl{display:flex;justify-content:space-between;letter-spacing:.12em;color:#b9c2c6;font-size:11.5px}
+.meter .lbl b{color:#fff;font-size:15px;letter-spacing:.04em}
+.track{position:relative;height:14px;border:1px solid #4a545a;margin-top:6px}
+.fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--water);opacity:.85}
+.aim{position:absolute;top:-5px;bottom:-5px;left:62.5%;border-left:1px dashed var(--amber)}
+.ticks{display:flex;justify-content:space-between;color:var(--dim);font-size:10.5px;margin-top:3px;position:relative}
+.ticks .a{position:absolute;left:62.5%;transform:translateX(-50%);color:var(--amber);top:12px}
+.recycle{display:flex;align-items:center;gap:10px;padding-bottom:14px}
+.recycle svg{width:64px;height:44px;overflow:visible}
+.recycle .pct{font-size:15px;font-weight:700;color:#fff}
+.recycle .t{font-size:10.5px;letter-spacing:.1em;color:var(--dim);display:block}
+.progress{position:absolute;left:0;right:0;bottom:0;height:2px;background:#262b2e}
+.progress i{display:block;height:100%;width:0;background:#8a969c}
+
+/* ---------- receipt ---------- */
+.out{position:relative;padding:70px 14px 80px;background:var(--asphalt)}
+.slot{max-width:470px;margin:0 auto;height:16px;background:#0b0d0e;border-radius:3px;position:relative;box-shadow:0 2px 0 #2a2e31}
+.slot::after{content:"";position:absolute;left:22px;right:22px;top:7px;height:2px;background:#000}
+.slotcap{max-width:470px;margin:0 auto 14px;text-align:center}
+.feed{max-width:440px;margin:0 auto;overflow:hidden;padding:0 0 14px}
+.receipt{position:relative;background:var(--paper);color:var(--ink);padding:32px 26px 28px;margin-top:10px;
+ box-shadow:0 18px 40px rgba(0,0,0,.55)}
+.receipt::before,.receipt::after{content:"";position:absolute;left:0;right:0;height:var(--z);
+ background:linear-gradient(135deg,transparent 50%,var(--paper) 50%) 0 0/calc(var(--z)*2) var(--z) repeat-x,
+            linear-gradient(225deg,transparent 50%,var(--paper) 50%) 0 0/calc(var(--z)*2) var(--z) repeat-x}
+.receipt::before{top:calc(-1*var(--z));transform:scaleY(-1)}
+.receipt::after{bottom:calc(-1*var(--z))}
+.receipt.feed-anim{transition:transform 2.4s steps(36,end)}
+.c{text-align:center}
+.rbeta{display:block;text-align:center;font-size:12px;letter-spacing:.08em;text-transform:uppercase;border:1px dashed var(--rule);padding:4px 8px;margin:0 0 20px;color:var(--faint)}
+.wm{font-size:30px;font-weight:700;letter-spacing:.32em;margin:0 0 2px;padding-left:.32em;line-height:1.1}
+.sub{font-size:13px;letter-spacing:.22em;margin:0;padding-left:.22em}
+.meta{font-size:12.5px;margin:14px 0 0;letter-spacing:.04em}
+.receipt h2{font-size:17px;font-weight:700;margin:0;line-height:1.4}
+.lead{margin:10px 0 0}
+hr.dots{border:0;border-top:1.5px dotted var(--rule);margin:18px 0}
+h3.sec{font-size:13px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;margin:0 0 10px;text-align:center}
+h3.sec::before{content:"*** "} h3.sec::after{content:" ***"}
+.receipt p{margin:0 0 10px}
+.receipt p:last-child{margin-bottom:0}
+.row{display:flex;align-items:baseline;margin:0 0 7px}
+.row .k{flex:0 1 auto}
+.row .d{flex:1 1 16px;min-width:16px;border-bottom:2px dotted var(--rule);margin:0 6px 4px}
+.row .v{flex:0 0 auto;font-weight:700;text-align:right}
+.small{font-size:13px;color:var(--faint)}
+.surprise{font-weight:700;margin:14px 0 0}
+.note{border:1px solid var(--ink);padding:8px 10px;font-size:12.5px;letter-spacing:.06em;text-align:center;margin:16px 0 0;font-weight:700}
+.tl{margin:0 0 9px}.tl b{display:block}.tl span{display:block;padding-left:16px;color:var(--faint)}
+.issued p{margin:0}.issued .nm{font-weight:700}.issued .rl{color:var(--faint);margin-bottom:8px}
+.next .big{font-size:20px;font-weight:700;letter-spacing:.12em;margin:0 0 8px}
+.mail{display:inline-block;font-weight:700;font-size:16px;text-decoration:none;border-bottom:2px solid var(--ink);padding-bottom:1px}
+.barcode{display:block;width:78%;height:52px;margin:22px auto 6px}
+.tear{max-width:440px;margin:34px auto 0;text-align:center}
+.tear button{font:inherit;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:var(--paper);background:transparent;border:1px dashed #8a969c;padding:12px 22px;cursor:pointer}
+.tear button:hover{border-color:var(--paper)}
+.tear p{font-size:12px;color:var(--dim);margin:10px 0 0}
+footer.pg{padding:26px 16px;border-top:1px solid #262b2e;color:var(--dim);font-size:12.5px;display:flex;flex-wrap:wrap;gap:6px 24px;justify-content:space-between;max-width:1100px;margin:0 auto}
+
+@media (max-width:860px){
+ .hud-top{align-items:flex-start}
+ .beta{white-space:normal;text-align:right;max-width:52%;font-size:9.5px;padding:3px 6px}
+ .stages{opacity:0;transition:opacity .3s}
+ .stages.show{opacity:1}
+ .carcap{bottom:auto;top:172px}
+ .hud{padding:14px}
+ .intro{left:14px;top:96px;max-width:calc(100% - 28px)}
+ .intro h1{font-size:24px}
+ .stages{right:auto;left:14px;top:92px;transform:none;width:calc(100% - 28px);display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+ .stages li{border-top:2px solid #2c3236;padding:6px 2px 0}
+ .stages li::before{display:none}
+ .stages li.on{border-top-color:var(--water)}
+ .stages .nm{font-size:10px;letter-spacing:.08em}
+ .stages .ft{display:none}
+ .mfact{display:block;position:absolute;left:14px;top:128px;right:14px;font-size:12.5px;color:#cfd6d9;min-height:36px}
+ .carcap{left:14px;bottom:150px}
+ .water{left:14px;bottom:14px;width:calc(100% - 28px);grid-template-columns:1fr;gap:10px}
+ .recycle{padding-bottom:0}
+ .receipt{padding:28px 16px 26px}
+ .wm{font-size:25px}
+ .row{flex-wrap:wrap}
+ .row .k{flex:1 1 100%}
+ .row .d{display:none}
+ .row .v{flex:1 1 100%;text-align:left;padding-left:16px}
+ .row .v::before{content:".. "}
+}
+@media (min-width:861px){.mfact{display:none}}
+
+/* reduced motion and no-js: static layout */
+html.static .wash{height:auto}
+html.static .stage{position:relative;height:auto;padding-bottom:0}
+html.static .stage canvas{position:relative;display:block;height:560px}
+html.static .hud{height:70px}
+html.static .intro{position:static;max-width:680px;padding:90px 22px 10px}
+html.static .stages{position:static;transform:none;width:auto;max-width:680px;margin:0 22px;display:block}
+html.static .stages li{opacity:1}
+html.static .carcap,html.static .scrollhint,html.static .water,html.static .mfact{display:none}
+html.static .staticwater{display:block}
+.staticwater{display:none;max-width:680px;margin:18px 22px 40px;border-top:1px solid #2c3236;padding-top:14px;color:#cfd6d9}
+</style>
+</head>
+<body>
+<a class="skip" href="#receipt">Skip to the receipt</a>
+
+<section class="wash" id="wash" aria-label="Animated wash sequence">
+  <div class="stage" id="stage">
+    <canvas id="scene" aria-hidden="true"></canvas>
+    <div class="hud">
+      <div class="hud-top">
+        <div class="brand">SWIFTWASH<small>HYDERABAD</small></div>
+        <div class="beta">Beta preview, full details coming soon</div>
+      </div>
+    </div>
+    <div class="intro" id="intro">
+      <p class="mono-cap">Touchless in-bay rollover, planned</p>
+      <h1>A touchless car wash, designed around water.</h1>
+      <p>Swiftwash is planning a touchless in-bay rollover car wash in Hyderabad. It is being designed to use no drinking water and to recycle at least 70% of its wash water.</p>
+      <p class="scrollhint">SCROLL TO START THE WASH</p>
+    </div>
+    <ol class="stages" id="stages" aria-label="Wash stages">
+      <li data-s="0"><span class="nm">PRE-SOAK</span><span class="ft">Touchless: the car stays still and the machine moves around it, so nothing touches the paint.</span></li>
+      <li data-s="1"><span class="nm">HIGH PRESSURE</span><span class="ft">Fresh water per car: <span class="tg">target</span> at most 40 litres, aim 25.</span></li>
+      <li data-s="2"><span class="nm">RINSE</span><span class="ft">Wash water recycled: <span class="tg">target</span> at least 70%, aim 80%.</span></li>
+      <li data-s="3"><span class="nm">DRY</span><span class="ft">Express wash: <span class="tg">target</span> about 5 minutes.</span></li>
+    </ol>
+    <p class="mfact" id="mfact" aria-hidden="true"></p>
+    <div class="carcap" id="carcap"><div class="car" id="carno">CAR 1</div><div class="size" id="carsize">22 inch wheels</div><div class="demo">For demo purposes only</div></div>
+    <div class="water" aria-label="Water design targets">
+      <div class="meter">
+        <div class="lbl"><span>FRESH WATER THIS WASH (DESIGN TARGET)</span><b><span id="litres">0.0</span> L</b></div>
+        <div class="track"><div class="fill" id="fill"></div><div class="aim" title="aim 25 L"></div></div>
+        <div class="ticks"><span>0 L</span><span class="a">AIM 25 L</span><span>CAP 40 L</span></div>
+      </div>
+      <div class="recycle">
+        <svg viewBox="0 0 64 44" aria-hidden="true">
+          <path d="M4 8h40a10 10 0 0 1 0 20H14" fill="none" stroke="#4a545a" stroke-width="1.5"/>
+          <path d="M14 24l-6 4 6 4" fill="none" stroke="#4a545a" stroke-width="1.5"/>
+          <rect x="40" y="30" width="22" height="13" fill="none" stroke="#8a969c" stroke-width="1.2"/>
+          <path d="M51 28v10" stroke="#6fc3e0" stroke-width="1.5" stroke-dasharray="2 3"><animate attributeName="stroke-dashoffset" from="10" to="0" dur="1s" repeatCount="indefinite"/></path>
+          <circle r="2.2" fill="#6fc3e0"><animateMotion dur="2.6s" repeatCount="indefinite" path="M4 8h40a10 10 0 0 1 0 20H14"/></circle>
+          <circle r="2.2" fill="#6fc3e0"><animateMotion dur="2.6s" begin="-1.3s" repeatCount="indefinite" path="M4 8h40a10 10 0 0 1 0 20H14"/></circle>
+        </svg>
+        <div><span class="pct">&#8805; 70%</span><span class="t">FLOWS BACK TO<br>THE RECYCLE TANK<br>(DESIGN TARGET)</span></div>
+      </div>
+    </div>
+    <div class="staticwater">
+      <p>Design targets for Site 1, not measured results: fresh water at most 40 litres per car (aim 25), at least 70% of wash water recycled (aim 80%), drinking water 0 litres (planned).</p>
+    </div>
+    <div class="progress" aria-hidden="true"><i id="prog"></i></div>
+  </div>
+</section>
+
+<section class="out" id="receipt" aria-label="Swiftwash receipt">
+  <p class="slotcap mono-cap">Wash complete. Your water receipt.</p>
+  <div class="slot" aria-hidden="true"></div>
+  <div class="feed" id="feed">
+  <article class="receipt" id="rcpt">
+    <p class="rbeta">Beta preview, full details coming soon</p>
+    <header class="c">
+      <p class="wm">SWIFTWASH</p>
+      <p class="sub">HYDERABAD</p>
+      <p class="meta">RECEIPT No. 0001<br>SITE 1 (PLANNED)</p>
+    </header>
+    <hr class="dots">
+    <h2 class="c">A touchless car wash, designed around water.</h2>
+    <p class="lead">Swiftwash is planning a touchless in-bay rollover car wash in Hyderabad. It is being designed to use no drinking water and to recycle at least 70% of its wash water.</p>
+    <hr class="dots">
+    <section aria-labelledby="items">
+      <h3 class="sec" id="items">Water and wash targets</h3>
+      <div class="row"><span class="k">FRESH WATER PER CAR</span><span class="d" aria-hidden="true"></span><span class="v">MAX 40 L (AIM 25 L)</span></div>
+      <div class="row"><span class="k">WASH WATER RECYCLED</span><span class="d" aria-hidden="true"></span><span class="v">MIN 70% (AIM 80%)</span></div>
+      <div class="row"><span class="k">DRINKING WATER</span><span class="d" aria-hidden="true"></span><span class="v">0 L (PLANNED)</span></div>
+      <div class="row"><span class="k">TIME PER EXPRESS WASH</span><span class="d" aria-hidden="true"></span><span class="v">~5 MIN (TARGET)</span></div>
+      <div class="row"><span class="k">PEAK</span><span class="d" aria-hidden="true"></span><span class="v">10 CARS/HR (DESIGN TARGET)</span></div>
+      <div class="row"><span class="k">NEW BOREWELL</span><span class="d" aria-hidden="true"></span><span class="v">NONE PLANNED</span></div>
+      <p class="surprise">Every wash will print its own water receipt, with the litres used shown on it, so each customer can see exactly what the wash took.</p>
+      <p class="note">TARGETS, NOT MEASURED RESULTS</p>
+      <p class="small" style="margin-top:8px">Swiftwash is being designed to use no drinking water. The top-up is planned to come from treated sewage plant water and harvested rainwater. No new borewell is planned. We will report measured figures once the site is running.</p>
+    </section>
+    <hr class="dots">
+    <section>
+      <h3 class="sec">About</h3>
+      <p>Swiftwash is a car wash business for the people of Hyderabad. Our Site 1 plan is one fully touchless in-bay rollover, where the car stays still and the machine moves around it, so nothing touches the paint.</p>
+      <p><b>RELIABILITY FIRST:</b> machines chosen for long life and dependable service support in India.</p>
+    </section>
+    <hr class="dots">
+    <section aria-labelledby="site1">
+      <h3 class="sec" id="site1">Site 1 timeline</h3>
+      <p>Site 1 is planned, not yet open. It will be one fully touchless in-bay rollover, coming to Hyderabad, with opening planned for August 2028.</p>
+      <p class="tl"><b>&gt; mid February to mid March 2027 (tentative)</b><span>Site walks and partner meetings in Hyderabad.</span></p>
+      <p class="tl"><b>&gt; August 2028</b><span>Planned opening of Site 1.</span></p>
+    </section>
+    <hr class="dots">
+    <section class="issued" aria-labelledby="issued">
+      <h3 class="sec" id="issued">Issued by</h3>
+      <p class="nm">PRASHANTH PRATHIGADAPA</p>
+      <p class="rl">Founder &amp; Chairman</p>
+      <p class="nm">HEMANTH PRATHIGADAPA</p>
+      <p class="rl" style="margin-bottom:0">Co-Founder &amp; Managing Director</p>
+    </section>
+    <hr class="dots">
+    <section class="next c" aria-labelledby="next">
+      <h3 class="sec" id="next">For partners</h3>
+      <p>We welcome conversations with car wash equipment makers and partners who share our focus on reliability, efficiency and responsible water use. If you would like to discuss Site 1 or a longer partnership, please get in touch.</p>
+      <p class="big">NEXT IN LINE?</p>
+      <a class="mail" href="mailto:jsphhemanth@gmail.com">jsphhemanth@gmail.com</a>
+    </section>
+    <svg class="barcode" viewBox="0 0 300 52" preserveAspectRatio="none" aria-hidden="true" focusable="false"><g fill="#23252a"><rect x="0" width="3" height="52"/><rect x="5" width="1" height="52"/><rect x="9" width="2" height="52"/><rect x="14" width="4" height="52"/><rect x="21" width="1" height="52"/><rect x="24" width="2" height="52"/><rect x="29" width="1" height="52"/><rect x="33" width="3" height="52"/><rect x="39" width="2" height="52"/><rect x="43" width="1" height="52"/><rect x="47" width="4" height="52"/><rect x="54" width="1" height="52"/><rect x="58" width="2" height="52"/><rect x="63" width="3" height="52"/><rect x="69" width="1" height="52"/><rect x="72" width="2" height="52"/><rect x="77" width="1" height="52"/><rect x="81" width="4" height="52"/><rect x="88" width="2" height="52"/><rect x="92" width="1" height="52"/><rect x="96" width="3" height="52"/><rect x="102" width="1" height="52"/><rect x="105" width="2" height="52"/><rect x="110" width="4" height="52"/><rect x="117" width="1" height="52"/><rect x="120" width="2" height="52"/><rect x="125" width="1" height="52"/><rect x="129" width="3" height="52"/><rect x="135" width="2" height="52"/><rect x="140" width="1" height="52"/><rect x="143" width="4" height="52"/><rect x="150" width="2" height="52"/><rect x="155" width="1" height="52"/><rect x="158" width="3" height="52"/><rect x="164" width="1" height="52"/><rect x="168" width="2" height="52"/><rect x="173" width="4" height="52"/><rect x="180" width="1" height="52"/><rect x="183" width="2" height="52"/><rect x="188" width="1" height="52"/><rect x="192" width="3" height="52"/><rect x="198" width="2" height="52"/><rect x="203" width="1" height="52"/><rect x="206" width="4" height="52"/><rect x="213" width="1" height="52"/><rect x="217" width="2" height="52"/><rect x="222" width="3" height="52"/><rect x="228" width="1" height="52"/><rect x="231" width="2" height="52"/><rect x="236" width="1" height="52"/><rect x="240" width="4" height="52"/><rect x="247" width="2" height="52"/><rect x="251" width="1" height="52"/><rect x="255" width="3" height="52"/><rect x="261" width="1" height="52"/><rect x="264" width="2" height="52"/><rect x="269" width="4" height="52"/><rect x="276" width="1" height="52"/><rect x="279" width="2" height="52"/><rect x="284" width="1" height="52"/><rect x="288" width="3" height="52"/><rect x="294" width="2" height="52"/><rect x="298" width="2" height="52"/></g></svg>
+    <p class="c small" aria-hidden="true">SW 0001 HYD</p>
+    <hr class="dots">
+    <p class="c small">THANK YOU FOR READING</p>
+    <p class="c small" style="margin-top:12px">© 2026 Swiftwash. All rights reserved.<br>Hyderabad, India</p>
+  </article>
+  </div>
+  <div class="tear">
+    <button type="button" id="tear">Tear off your receipt</button>
+    <p id="tearmsg" role="status">Saves a PNG with your own receipt number and the time you took it.</p>
+  </div>
+</section>
+<footer class="pg"><span>© 2026 Swiftwash. All rights reserved.</span><span>Hyderabad, India</span></footer>
+
+<!-- Car 1 silhouette: Porsche Cayenne Coupé GTS (no logos or badges drawn). Car 2 silhouette: Audi e-tron electric SUV (no logos or badges drawn). Both are demo illustrations only. -->
+<script>
+(function(){
+"use strict";
+var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+var root = document.documentElement;
+if (reduce) { root.classList.add("static"); }
+var q = new URLSearchParams(location.search);
+var forceP = q.has("p") ? Math.max(0, Math.min(1, parseFloat(q.get("p")))) : null;
+
+var canvas = document.getElementById("scene"), ctx = canvas.getContext("2d");
+var wash = document.getElementById("wash"), stage = document.getElementById("stage");
+var intro = document.getElementById("intro"), carcap = document.getElementById("carcap");
+var carno = document.getElementById("carno"), carsize = document.getElementById("carsize");
+var stageEls = [].slice.call(document.querySelectorAll("#stages li"));
+var mfact = document.getElementById("mfact");
+var litresEl = document.getElementById("litres"), fill = document.getElementById("fill"), prog = document.getElementById("prog");
+var facts = stageEls.map(function(li){ return li.querySelector(".ft").textContent; });
+
+var W = 0, H = 0, DPR = 1, mobile = false;
+function resize(){
+  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = stage.clientWidth; H = reduce ? 560 : stage.clientHeight;
+  mobile = W <= 860;
+  canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  draw();
+}
+
+function clamp(v,a,b){ return v < a ? a : v > b ? b : v; }
+function seg(p,a,b){ return clamp((p - a) / (b - a), 0, 1); }
+function ease(t){ return t < .5 ? 2*t*t : 1 - Math.pow(-2*t+2, 2)/2; }
+function lerp(a,b,t){ return a + (b - a) * t; }
+
+/* ---------- car drawings (side view, facing right, ground at y=0, length about 470) ---------- */
+var LINE = "#d5dde0";
+function wheel(x, r, rim, rot, thin){
+  ctx.save(); ctx.translate(x, -r);
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, r - (thin ? 4.5 : 9), 0, Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, rim * .28, 0, Math.PI*2); ctx.stroke();
+  ctx.rotate(rot);
+  var rr = r - (thin ? 4.5 : 9);
+  for (var i = 0; i < 5; i++) {
+    var a = i * Math.PI * 2 / 5;
+    ctx.beginPath(); ctx.moveTo(Math.cos(a)*rim*.28, Math.sin(a)*rim*.28);
+    ctx.lineTo(Math.cos(a-.09)*rr, Math.sin(a-.09)*rr); ctx.moveTo(Math.cos(a)*rim*.28, Math.sin(a)*rim*.28);
+    ctx.lineTo(Math.cos(a+.09)*rr, Math.sin(a+.09)*rr); ctx.stroke();
+  }
+  ctx.restore();
+}
+function plate(x, y){
+  ctx.save();
+  ctx.fillStyle = "#e9e4d6"; ctx.strokeStyle = "#e9e4d6";
+  ctx.fillRect(x, y, 78, 17);
+  ctx.fillStyle = "#1a1c1e"; ctx.font = "700 7.2px " + getComputedStyle(document.body).fontFamily;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("FOR REGISTRATION", x + 39, y + 9);
+  ctx.restore();
+}
+/* Car 1: coupé SUV, long sloping roofline to the tail, big wheels with thin sidewalls */
+function bigWheel(x, rot){
+  var r = 43, cy = -43, rim = 37.5;
+  ctx.save(); ctx.translate(x, cy);
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, rim, 0, Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0, 0, rim - 3, 0, Math.PI*2); ctx.stroke();
+  ctx.rotate(rot);
+  ctx.lineWidth = 1.1;
+  for (var i = 0; i < 10; i++) {
+    var a0 = i * Math.PI * 2 / 10;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a0 - .05) * 7, Math.sin(a0 - .05) * 7);
+    ctx.lineTo(Math.cos(a0 - .025) * (rim - 3), Math.sin(a0 - .025) * (rim - 3));
+    ctx.moveTo(Math.cos(a0 + .05) * 7, Math.sin(a0 + .05) * 7);
+    ctx.lineTo(Math.cos(a0 + .025) * (rim - 3), Math.sin(a0 + .025) * (rim - 3));
+    ctx.stroke();
+  }
+  ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.arc(0, 0, 6.5, 0, Math.PI*2); ctx.stroke();
+  ctx.restore();
+}
+/* Car 1: tall coupe SUV, high beltline, short sloping bonnet, fastback roof falling to a short high tail */
+function car1(rot){
+  ctx.save();
+  ctx.strokeStyle = LINE; ctx.lineWidth = 1.7; ctx.lineJoin = "round"; ctx.lineCap = "round";
+  var wr = 44, ar = 58, rw = 100, fw = 394;
+  ctx.beginPath();
+  /* tail: short, high, upright */
+  ctx.moveTo(24, -56);
+  ctx.lineTo(8, -62);
+  ctx.lineTo(4, -110);
+  ctx.bezierCurveTo(6, -128, 16, -138, 34, -146);
+  /* fastback rising to the peak above the B pillar */
+  ctx.bezierCurveTo(80, -162, 144, -179, 204, -180);
+  ctx.bezierCurveTo(232, -181, 258, -178, 280, -171);
+  /* windscreen */
+  ctx.bezierCurveTo(304, -163, 328, -148, 352, -132);
+  /* short bonnet sloping to the nose */
+  ctx.bezierCurveTo(384, -129, 424, -126, 452, -121);
+  ctx.quadraticCurveTo(474, -117, 480, -100);
+  /* blunt, tall SUV nose */
+  ctx.lineTo(482, -68);
+  ctx.quadraticCurveTo(481, -52, 464, -50);
+  ctx.lineTo(fw + ar, -48);
+  ctx.stroke();
+  /* sills, high ground clearance */
+  ctx.beginPath(); ctx.moveTo(rw + ar, -48); ctx.lineTo(fw - ar, -48); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(24, -56); ctx.lineTo(28, -50); ctx.lineTo(rw - ar, -48); ctx.stroke();
+  /* lower cladding */
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(rw + ar + 6, -60); ctx.lineTo(fw - ar - 6, -60); ctx.stroke();
+  /* deep flared arches */
+  [rw, fw].forEach(function(cx){
+    ctx.lineWidth = 1.7;
+    ctx.beginPath(); ctx.arc(cx, -wr, ar, Math.PI * 1.0, Math.PI * 2.0); ctx.stroke();
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(cx, -wr, ar + 6, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+  });
+  /* high beltline */
+  ctx.lineWidth = 1.1;
+  ctx.beginPath(); ctx.moveTo(10, -129); ctx.bezierCurveTo(150, -132, 300, -132, 392, -129); ctx.lineTo(466, -122); ctx.stroke();
+  /* shallow glass band */
+  ctx.beginPath();
+  ctx.moveTo(44, -148);
+  ctx.bezierCurveTo(86, -158, 146, -171, 202, -173);
+  ctx.lineTo(276, -165);
+  ctx.bezierCurveTo(298, -158, 318, -145, 340, -134);
+  ctx.lineTo(322, -134);
+  ctx.lineTo(62, -137);
+  ctx.closePath();
+  ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(204, -173); ctx.lineTo(202, -135); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(110, -160); ctx.lineTo(106, -136); ctx.stroke();
+  /* doors */
+  ctx.beginPath(); ctx.moveTo(200, -130); ctx.lineTo(196, -52); ctx.moveTo(326, -132); ctx.lineTo(330, -52); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(166, -120); ctx.lineTo(186, -120); ctx.moveTo(292, -120); ctx.lineTo(312, -120); ctx.stroke();
+  /* wide set headlamp swept back into the wing */
+  ctx.lineWidth = 1.3;
+  ctx.beginPath(); ctx.moveTo(414, -118); ctx.lineTo(470, -110); ctx.lineTo(472, -98); ctx.lineTo(418, -107); ctx.closePath(); ctx.stroke();
+  /* tall front intake */
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(452, -92); ctx.lineTo(481, -90); ctx.lineTo(481, -70); ctx.lineTo(450, -72); ctx.closePath(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(432, -64); ctx.lineTo(452, -63); ctx.stroke();
+  /* rear light bar across the tail */
+  ctx.strokeStyle = "#bfe6f4"; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(5, -128); ctx.lineTo(40, -131); ctx.stroke();
+  /* small lip spoiler */
+  ctx.strokeStyle = LINE; ctx.lineWidth = 1.7;
+  ctx.beginPath(); ctx.moveTo(-2, -138); ctx.lineTo(-6, -146); ctx.lineTo(22, -151); ctx.stroke();
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(-3, -144); ctx.lineTo(8, -139); ctx.stroke();
+  /* mirror */
+  ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(336, -135); ctx.lineTo(352, -141); ctx.lineTo(354, -132); ctx.closePath(); ctx.stroke();
+  bigWheel(rw, rot);
+  bigWheel(fw, rot);
+  plate(-30, -88);
+  ctx.restore();
+}
+/* Car 2: electric SUV, upright tail, closed grille shape, light bar */
+function car2(rot){
+  ctx.save();
+  ctx.strokeStyle = LINE; ctx.lineWidth = 1.6; ctx.lineJoin = "round"; ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(10, -48);
+  ctx.lineTo(6, -120);
+  ctx.quadraticCurveTo(8, -150, 30, -156);
+  ctx.lineTo(70, -166);
+  ctx.bezierCurveTo(120, -176, 250, -178, 310, -170);
+  ctx.lineTo(372, -126);
+  ctx.lineTo(430, -118);
+  ctx.quadraticCurveTo(466, -112, 470, -90);
+  ctx.lineTo(468, -52);
+  ctx.lineTo(440, -46);
+  ctx.moveTo(10, -48); ctx.lineTo(32, -46);
+  ctx.moveTo(32, -46); ctx.lineTo(112, -46);
+  ctx.moveTo(188, -46); ctx.lineTo(354, -46);
+  ctx.stroke();
+  ctx.beginPath(); ctx.arc(150, -42, 44, Math.PI, Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(394, -42, 44, Math.PI, Math.PI*2); ctx.stroke();
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(30, -150); ctx.lineTo(66, -158); ctx.bezierCurveTo(120, -168, 250, -170, 304, -162);
+  ctx.lineTo(352, -130); ctx.lineTo(30, -124); ctx.closePath(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(150, -166); ctx.lineTo(150, -128); ctx.moveTo(250, -168); ctx.lineTo(250, -128); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(250, -122); ctx.lineTo(246, -50); ctx.moveTo(150, -122); ctx.lineTo(150, -50); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(222, -112); ctx.lineTo(238, -112); ctx.moveTo(262, -112); ctx.lineTo(278, -112); ctx.stroke();
+  /* closed grille shape at the nose and a light bar */
+  ctx.beginPath(); ctx.moveTo(462, -92); ctx.lineTo(470, -90); ctx.lineTo(470, -66); ctx.lineTo(460, -64); ctx.closePath(); ctx.stroke();
+  ctx.strokeStyle = "#bfe6f4"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(436, -106); ctx.lineTo(468, -102); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(8, -112); ctx.lineTo(26, -114); ctx.stroke();
+  ctx.strokeStyle = LINE; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(346, -128); ctx.lineTo(358, -134); ctx.lineTo(360, -126); ctx.closePath(); ctx.stroke();
+  wheel(150, 42, 34, rot, false);
+  wheel(394, 42, 34, rot, false);
+  ctx.restore();
+}
+
+/* ---------- gantry ---------- */
+function gantry(cx, top, bottom, halfW, phase){
+  ctx.save();
+  ctx.strokeStyle = "#9fb0b7"; ctx.lineWidth = 2; ctx.lineJoin = "round";
+  var l = cx - halfW, r = cx + halfW;
+  ctx.beginPath();
+  ctx.moveTo(l, bottom); ctx.lineTo(l, top); ctx.lineTo(r, top); ctx.lineTo(r, bottom);
+  ctx.stroke();
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(l + 8, bottom); ctx.lineTo(l + 8, top + 8); ctx.lineTo(r - 8, top + 8); ctx.lineTo(r - 8, bottom); ctx.stroke();
+  /* top nozzles */
+  ctx.fillStyle = "#9fb0b7";
+  for (var x = l + 22; x < r - 16; x += 22) { ctx.fillRect(x, top + 8, 3, 7); }
+  /* side nozzle bars */
+  ctx.strokeStyle = "#8fa3ab";
+  ctx.beginPath(); ctx.moveTo(l + 12, top + 40); ctx.lineTo(l + 12, bottom - 50); ctx.moveTo(r - 12, top + 40); ctx.lineTo(r - 12, bottom - 50); ctx.stroke();
+  /* feet on rails */
+  ctx.strokeStyle = "#9fb0b7"; ctx.lineWidth = 2;
+  ctx.strokeRect(l - 10, bottom - 8, 28, 10); ctx.strokeRect(r - 18, bottom - 8, 28, 10);
+  ctx.restore();
+}
+
+/* ---------- particles ---------- */
+var drops = [];
+function spawn(x, y, vx, vy, life, kind){ if (drops.length < 420) drops.push({x:x,y:y,vx:vx,vy:vy,l:life,m:life,k:kind}); }
+function stepDrops(dt, floorY){
+  for (var i = drops.length - 1; i >= 0; i--) {
+    var d = drops[i];
+    d.l -= dt; if (d.l <= 0 || d.y > floorY) { drops.splice(i, 1); continue; }
+    d.x += d.vx * dt; d.y += d.vy * dt; d.vy += (d.k === "mist" ? 20 : 520) * dt;
+  }
+}
+function paintDrops(){
+  for (var i = 0; i < drops.length; i++) {
+    var d = drops[i], a = clamp(d.l / d.m, 0, 1);
+    if (d.k === "mist") { ctx.fillStyle = "rgba(150,205,228," + (a * .18).toFixed(3) + ")"; ctx.beginPath(); ctx.arc(d.x, d.y, 7 + (1 - a) * 10, 0, Math.PI*2); ctx.fill(); }
+    else { ctx.strokeStyle = "rgba(140,205,232," + (a * .8).toFixed(3) + ")"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x - d.vx * .03, d.y - d.vy * .03); ctx.stroke(); }
+  }
+}
+
+/* ---------- timeline ----------
+ p ranges: 0 to .06 intro
+ car 1: enter .06-.18, wash .18-.52 (stages), exit .52-.60
+ car 2: enter .62-.70, short wash .70-.88, exit .88-.96
+*/
+function progress(){
+  if (forceP !== null) return forceP;
+  var total = wash.offsetHeight - stage.offsetHeight;
+  return clamp(-wash.getBoundingClientRect().top / total, 0, 1);
+}
+
+var last = performance.now(), smoothP = null;
+function draw(now){
+  now = now || performance.now();
+  var dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (reduce) { drawStatic(); return; }
+  var p = progress();
+  if (smoothP === null || forceP !== null) smoothP = p; else smoothP += (p - smoothP) * Math.min(1, dt * 12);
+  p = smoothP;
+  ctx.clearRect(0, 0, W, H);
+  paintFloor();
+
+  var floorY = mobile ? H * .64 : H * .76;
+  var bayCx = mobile ? W * .5 : W * .51;
+  var carLen = 470;
+  var scale = mobile ? Math.min((W - 28) / 600, .62) : Math.min(W * .40 / 560, H / 820, 1.05);
+  var carW = carLen * scale;
+  var halfW = carW * .5 + 46 * scale + 20;
+  var gTop = floorY - (mobile ? 250 : 300) * scale - 20;
+  var railsY = floorY + 6;
+
+  /* rails */
+  ctx.strokeStyle = "#3a4348"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, railsY); ctx.lineTo(W, railsY); ctx.moveTo(0, railsY + 5); ctx.lineTo(W, railsY + 5); ctx.stroke();
+
+  /* which car and position */
+  var car = 0, cx = 0, travelling = false, washing = 0, stageIdx = -1, gphase = 0;
+  var offL = -carW, offR = W + carW;
+  if (p < .60) {
+    car = 1;
+    if (p < .18) { var t = ease(seg(p, .05, .18)); cx = lerp(offL, bayCx, t); travelling = t > 0 && t < 1; }
+    else if (p < .52) { cx = bayCx; washing = seg(p, .18, .52); }
+    else { var t2 = ease(seg(p, .52, .60)); cx = lerp(bayCx, offR, t2); travelling = t2 < 1; }
+  } else {
+    car = 2;
+    if (p < .70) { var t3 = ease(seg(p, .61, .70)); cx = lerp(offL, bayCx, t3); travelling = t3 > 0 && t3 < 1; }
+    else if (p < .88) { cx = bayCx; washing = seg(p, .70, .88); }
+    else { var t4 = ease(seg(p, .88, .96)); cx = lerp(bayCx, offR, t4); travelling = t4 < 1; }
+  }
+  var inView = cx > -carW * .6 && cx < W + carW * .6;
+
+  /* gantry moves along the car while washing, parked at bay centre otherwise */
+  var gx = bayCx;
+  if (washing > 0) { gx = bayCx + Math.sin(washing * Math.PI * 4) * (mobile ? Math.max(0, W / 2 - halfW - 8) : carW * .42); stageIdx = Math.min(3, Math.floor(washing * 4)); }
+  gantry(gx, gTop, railsY, halfW, washing);
+  /* bay outline marks */
+  ctx.strokeStyle = "#2c3337"; ctx.setLineDash([4, 8]);
+  ctx.beginPath(); ctx.moveTo(bayCx - carW*.62, floorY); ctx.lineTo(bayCx - carW*.62, gTop - 14); ctx.lineTo(bayCx + carW*.62, gTop - 14); ctx.lineTo(bayCx + carW*.62, floorY); ctx.stroke();
+  ctx.setLineDash([]);
+
+  /* spray */
+  if (washing > 0 && stageIdx < 3) {
+    var n = stageIdx === 1 ? 5 : 3;
+    for (var s = 0; s < n; s++) {
+      var sx = gx + (Math.random() - .5) * halfW * 1.4;
+      spawn(sx, gTop + 16, (Math.random() - .5) * 60, 160 + Math.random() * 160, .5 + Math.random() * .3, "drop");
+      spawn(gx - halfW + 14, gTop + 50 + Math.random() * (floorY - gTop - 110), 150 + Math.random()*80, 60 + Math.random()*60, .4, "drop");
+      spawn(gx + halfW - 14, gTop + 50 + Math.random() * (floorY - gTop - 110), -150 - Math.random()*80, 60 + Math.random()*60, .4, "drop");
+    }
+    if (Math.random() < .6) spawn(gx + (Math.random()-.5)*carW, gTop + 60 + Math.random()*80, (Math.random()-.5)*20, -10, 1.4, "mist");
+  } else if (washing > 0 && stageIdx === 3) {
+    if (Math.random() < .5) spawn(gx + (Math.random()-.5)*carW*.8, floorY - 20, (Math.random()-.5)*30, -40, 1.2, "mist");
+  }
+  stepDrops(dt, floorY + 2);
+
+  /* car */
+  if (car && inView) {
+    var rot = cx / (46 * scale);
+    ctx.save(); ctx.translate(cx - carW / 2, floorY);
+    ctx.scale(scale, scale);
+    /* reflection on wet floor */
+    ctx.save(); ctx.globalAlpha = .13; ctx.scale(1, -1); if (car === 1) car1(rot); else car2(rot); ctx.restore();
+    if (car === 1) car1(rot); else car2(rot);
+    ctx.restore();
+  }
+  paintDrops();
+  /* wet sheen line */
+  ctx.strokeStyle = "rgba(111,195,224,.18)"; ctx.beginPath(); ctx.moveTo(0, floorY + 1); ctx.lineTo(W, floorY + 1); ctx.stroke();
+
+  /* HUD */
+  var io_ = 1 - seg(p, .02, .07);
+  intro.style.opacity = String(io_);
+  intro.style.visibility = io_ < .02 ? "hidden" : "visible";
+  document.getElementById("stages").classList.toggle("show", p > .06);
+  var showCap = car && inView && p > .05 && !(car === 1 && p >= .60) ;
+  carcap.style.opacity = showCap ? "1" : "0";
+  carno.textContent = "CAR " + car;
+  carsize.style.display = car === 1 ? "" : "none";
+  stageEls.forEach(function(li, i){
+    li.classList.toggle("on", i === stageIdx);
+    li.classList.toggle("done", stageIdx > i || (washing === 0 && p > .52 && car === 1 && p < .6) );
+  });
+  if (mobile) mfact.textContent = stageIdx >= 0 ? facts[stageIdx] : (washing === 0 && p > .2 ? "" : "");
+  /* litres: car 1 fills to 40 across wash, resets between cars, car 2 fills again */
+  var L = 0;
+  if (car === 1) L = p < .18 ? 0 : p < .52 ? 40 * ease(washing) : p < .60 ? 40 : 40 * (1 - seg(p, .60, .615));
+  else L = p < .70 ? 0 : p < .88 ? 40 * ease(washing) : 40;
+  litresEl.textContent = L.toFixed(1);
+  fill.style.width = (L / 40 * 100) + "%";
+  prog.style.width = (p * 100) + "%";
+}
+
+function paintFloor(){
+  ctx.fillStyle = "#15181a"; ctx.fillRect(0, 0, W, H);
+  /* faint asphalt grain lines */
+  ctx.strokeStyle = "rgba(255,255,255,.018)"; ctx.lineWidth = 1;
+  for (var y = 0; y < H; y += 7) { ctx.beginPath(); ctx.moveTo(0, y + ((y*7)%5)); ctx.lineTo(W, y); ctx.stroke(); }
+}
+
+function drawStatic(){
+  W = stage.clientWidth; H = 560; canvas.style.height = "560px";
+  paintFloor();
+  var floorY = H * .78;
+  var bayCx = W * .5;
+  var scale = Math.min(W * .42 / 560, 1.1);
+  var carW = 470 * scale;
+  var halfW = carW * .5 + 46 * scale + 20;
+  var gTop = floorY - 300 * scale - 20;
+  var railsY = floorY + 6;
+  ctx.strokeStyle = "#3a4348"; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, railsY); ctx.lineTo(W, railsY); ctx.moveTo(0, railsY + 5); ctx.lineTo(W, railsY + 5); ctx.stroke();
+  gantry(bayCx - carW * .2, gTop, railsY, halfW, 0);
+  ctx.save(); ctx.translate(bayCx - carW / 2, floorY); ctx.scale(scale, scale);
+  ctx.save(); ctx.globalAlpha = .13; ctx.scale(1, -1); car1(0); ctx.restore();
+  car1(0); ctx.restore();
+  ctx.fillStyle = "#7f8a90"; ctx.font = "12px " + getComputedStyle(document.body).fontFamily;
+  ctx.fillText("CAR 1    22 inch wheels    For demo purposes only", 22, Math.min(H - 14, floorY + 64));
+}
+
+var running = false;
+function loop(now){
+  draw(now);
+  if (running) requestAnimationFrame(loop);
+}
+function start(){ if (!running && !reduce) { running = true; requestAnimationFrame(loop); } }
+function stop(){ running = false; }
+
+if ("IntersectionObserver" in window) {
+  new IntersectionObserver(function(es){ es[0].isIntersecting ? start() : stop(); }).observe(stage);
+} else start();
+window.addEventListener("resize", resize);
+resize();
+
+/* receipt feed animation: reveal from the slot as the receipt scrolls into view */
+var rcpt = document.getElementById("rcpt"), feed = document.getElementById("feed");
+var printed = false;
+function feedCheck(){
+  if (printed || reduce) return;
+  var r = feed.getBoundingClientRect();
+  if (r.top < innerHeight * .85) {
+    printed = true;
+    feed.style.transition = "none";
+    feed.style.clipPath = "inset(0 0 100% 0)";
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){
+      feed.style.transition = "clip-path 2.6s steps(40,end)";
+      feed.style.clipPath = "inset(0 0 -2% 0)";
+    }); });
+    setTimeout(function(){ feed.style.clipPath = "none"; }, 3200);
+    removeEventListener("scroll", feedCheck);
+  }
+}
+if (!reduce) { feed.style.clipPath = "inset(0 0 100% 0)"; addEventListener("scroll", feedCheck, {passive:true}); addEventListener("resize", feedCheck); setTimeout(feedCheck, 50);
+  setTimeout(function(){ if (!printed && feed.getBoundingClientRect().top < innerHeight) { printed = true; feed.style.clipPath = "none"; } }, 6000);
+}
+if (q.get("receipt") === "1") { printed = true; feed.style.clipPath = "none"; scrollTo(0, document.getElementById("receipt").offsetTop); }
+
+/* ---------- tear off PNG ---------- */
+var tearCount = 0;
+function drawReceiptPng(no, when){
+  var S = 2, Wd = 440, lines = [];
+  function add(t, o){ lines.push(Object.assign({t:t}, o || {})); }
+  function wrap(text, max){
+    var words = text.split(" "), out = [], cur = "";
+    words.forEach(function(w){ var n = cur ? cur + " " + w : w; if (n.length > max) { if (cur) out.push(cur); cur = w; } else cur = n; });
+    if (cur) out.push(cur); return out;
+  }
+  var P = function(t, o){ wrap(t, 46).forEach(function(l, i){ add(l, Object.assign({gap: i ? 0 : 10}, o || {})); }); };
+  add("BETA PREVIEW, FULL DETAILS COMING SOON", {c:1, small:1, gap:22});
+  add("SWIFTWASH", {c:1, big:1, gap:26, ls:8});
+  add("HYDERABAD", {c:1, small:1, ls:4});
+  add("RECEIPT No. " + no, {c:1, gap:14});
+  add("SITE 1 (PLANNED)", {c:1});
+  add(when, {c:1, small:1, gap:4});
+  add("", {rule:1});
+  P("A touchless car wash, designed around water.", {c:1, bold:1});
+  P("Swiftwash is planning a touchless in-bay rollover car wash in Hyderabad. It is being designed to use no drinking water and to recycle at least 70% of its wash water.");
+  add("", {rule:1});
+  add("*** WATER AND WASH TARGETS ***", {c:1, bold:1, gap:10});
+  [["FRESH WATER PER CAR","MAX 40 L (AIM 25 L)"],["WASH WATER RECYCLED","MIN 70% (AIM 80%)"],["DRINKING WATER","0 L (PLANNED)"],["TIME PER EXPRESS WASH","~5 MIN (TARGET)"],["PEAK","10 CARS/HR (DESIGN TARGET)"],["NEW BOREWELL","NONE PLANNED"]].forEach(function(r){ add(r[0], {item:r[1]}); });
+  P("Every wash will print its own water receipt, with the litres used shown on it, so each customer can see exactly what the wash took.", {bold:1});
+  add("TARGETS, NOT MEASURED RESULTS", {c:1, bold:1, box:1, gap:16});
+  P("Swiftwash is being designed to use no drinking water. The top-up is planned to come from treated sewage plant water and harvested rainwater. No new borewell is planned. We will report measured figures once the site is running.", {small:1});
+  add("", {rule:1});
+  add("*** ABOUT ***", {c:1, bold:1, gap:10});
+  P("Swiftwash is a car wash business for the people of Hyderabad. Our Site 1 plan is one fully touchless in-bay rollover, where the car stays still and the machine moves around it, so nothing touches the paint.");
+  P("RELIABILITY FIRST: machines chosen for long life and dependable service support in India.", {bold:1});
+  add("", {rule:1});
+  add("*** SITE 1 TIMELINE ***", {c:1, bold:1, gap:10});
+  P("Site 1 is planned, not yet open. It will be one fully touchless in-bay rollover, coming to Hyderabad, with opening planned for August 2028.");
+  add("> mid February to mid March 2027 (tentative)", {bold:1, gap:8});
+  add("   Site walks and partner meetings in Hyderabad.", {small:1});
+  add("> August 2028", {bold:1, gap:8});
+  add("   Planned opening of Site 1.", {small:1});
+  add("", {rule:1});
+  add("*** ISSUED BY ***", {c:1, bold:1, gap:10});
+  add("PRASHANTH PRATHIGADAPA", {bold:1, gap:6}); add("Founder & Chairman", {small:1});
+  add("HEMANTH PRATHIGADAPA", {bold:1, gap:8}); add("Co-Founder & Managing Director", {small:1});
+  add("", {rule:1});
+  add("*** FOR PARTNERS ***", {c:1, bold:1, gap:10});
+  P("We welcome conversations with car wash equipment makers and partners who share our focus on reliability, efficiency and responsible water use. If you would like to discuss Site 1 or a longer partnership, please get in touch.");
+  add("NEXT IN LINE?", {c:1, big:1, gap:16, ls:3});
+  add("jsphhemanth@gmail.com", {c:1, bold:1, under:1, gap:8});
+  add("", {barcode:1, gap:22});
+  add("SW " + no + " HYD", {c:1, small:1});
+  add("", {rule:1});
+  add("THANK YOU FOR READING", {c:1, small:1, gap:8});
+  add("© 2026 Swiftwash. All rights reserved.", {c:1, small:1, gap:12});
+  add("Hyderabad, India", {c:1, small:1});
+
+  var LH = 20, pad = 26, y = 34 + pad, total = y;
+  lines.forEach(function(l){
+    total += (l.gap || 0);
+    if (l.rule) total += 22; else if (l.barcode) total += 60; else if (l.box) total += 34; else total += l.big ? 36 : LH;
+  });
+  total += pad + 10;
+  var c = document.createElement("canvas"); c.width = Wd * S; c.height = Math.ceil(total) * S;
+  var g = c.getContext("2d"); g.scale(S, S);
+  g.fillStyle = "#f3efe4"; g.fillRect(0, 0, Wd, total);
+  var fam = getComputedStyle(document.body).fontFamily;
+  y = 34 + pad - 10;
+  var L = pad, R = Wd - pad;
+  function text(str, x, yy, o){
+    g.font = (o.bold || o.big ? "700 " : "") + (o.big ? 28 : o.small ? 12 : 14.5) + "px " + fam;
+    g.fillStyle = o.small && !o.bold ? "#5d5f63" : "#23252a";
+    var ls = o.ls || 0;
+    if (ls) {
+      var wsum = 0; for (var i = 0; i < str.length; i++) wsum += g.measureText(str[i]).width + ls;
+      wsum -= ls; var sx = o.c ? (Wd - wsum) / 2 : x;
+      g.textAlign = "left";
+      for (var j = 0; j < str.length; j++) { g.fillText(str[j], sx, yy); sx += g.measureText(str[j]).width + ls; }
+    } else { g.textAlign = o.c ? "center" : "left"; g.fillText(str, o.c ? Wd / 2 : x, yy); }
+  }
+  lines.forEach(function(l){
+    y += (l.gap || 0);
+    if (l.rule) { y += 11; g.strokeStyle = "#8d8a80"; g.lineWidth = 1.5; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(L, y); g.lineTo(R, y); g.stroke(); g.setLineDash([]); y += 11; return; }
+    if (l.barcode) {
+      y += 52; var bx = Wd * .11, bw = Wd * .78, seed = 7;
+      g.fillStyle = "#23252a";
+      var widths = [3,1,2,4,1,2,1,3,2,1,4,1,2,3,1,2,1,4,2,1,3,1,2,4,1,2,1,3,2,1,4,2,1,3,1,2,4,1,2,1,3,2,1,4,1,2,3,1,2,1,4,2,1,3,1,2,4,1,2,1,3,2,2];
+      var unit = bw / 150, xx = bx;
+      widths.forEach(function(w, i){ if (i % 2 === 0) g.fillRect(xx, y - 52, w * unit * 1.1, 52); xx += w * unit * 1.1 + unit * 1.1; if (xx > bx + bw) return; });
+      y += 8; return;
+    }
+    if (l.box) { y += 6; g.strokeStyle = "#23252a"; g.lineWidth = 1; g.strokeRect(L, y, R - L, 28); y += 20; text(l.t, L, y, l); y += 14; return; }
+    var h = l.big ? 36 : LH; y += h - 5;
+    text(l.t, L, y, l);
+    if (l.item) {
+      var fs = 14.5; g.font = "700 " + fs + "px " + fam; var vw = g.measureText(l.item).width;
+      g.font = fs + "px " + fam; var kw = g.measureText(l.t).width;
+      while (kw + vw + 24 > R - L && fs > 9) { fs -= .5; g.font = "700 " + fs + "px " + fam; vw = g.measureText(l.item).width; g.font = fs + "px " + fam; kw = g.measureText(l.t).width; }
+      g.strokeStyle = "#8d8a80"; g.lineWidth = 1.6; g.setLineDash([2, 3]);
+      g.beginPath(); g.moveTo(L + kw + 6, y + 2); g.lineTo(R - vw - 6, y + 2); g.stroke(); g.setLineDash([]);
+      g.fillStyle = "#23252a"; g.font = fs + "px " + fam; g.textAlign = "left"; g.fillText(l.t, L, y);
+      g.textAlign = "right"; g.font = "700 " + fs + "px " + fam; g.fillText(l.item, R, y);
+    }
+    if (l.under) { g.font = "700 14.5px " + fam; var uw = g.measureText(l.t).width; g.fillRect((Wd - uw) / 2, y + 4, uw, 1.5); }
+    y += 5;
+  });
+  /* zigzag edges */
+  var zz = 9, img = g.getImageData(0, 0, c.width, c.height);
+  return new Promise(function(res){
+    c.toBlob(function(b){ res(b); });
+  }).then(function(blob){
+    /* cut zigzags by redrawing on a transparent canvas with a clipped path */
+    var o = document.createElement("canvas"); o.width = c.width; o.height = c.height;
+    var k = o.getContext("2d"); k.scale(S, S);
+    k.beginPath();
+    var n = Math.ceil(Wd / (zz * 2)), i;
+    k.moveTo(0, zz);
+    for (i = 0; i < n; i++) { k.lineTo(i * zz * 2 + zz, 0); k.lineTo(i * zz * 2 + zz * 2, zz); }
+    k.lineTo(Wd, total - zz);
+    for (i = n; i > 0; i--) { k.lineTo(i * zz * 2 - zz, total); k.lineTo(i * zz * 2 - zz * 2, total - zz); }
+    k.closePath(); k.clip();
+    k.drawImage(c, 0, 0, Wd, total);
+    return new Promise(function(res){ o.toBlob(function(b){ res(b); }, "image/png"); });
+  });
+}
+document.getElementById("tear").addEventListener("click", function(){
+  tearCount++;
+  var no = String(Math.floor(1000 + Math.random() * 9000));
+  var d = new Date();
+  var when = d.toLocaleString(undefined, {day:"2-digit", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit"});
+  var btn = this;
+  drawReceiptPng(no, when).then(function(blob){
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a"); a.href = url; a.download = "swiftwash-receipt-" + no + ".png";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+    document.getElementById("tearmsg").textContent = "Receipt No. " + no + " saved, " + when + ".";
+  }).catch(function(){ document.getElementById("tearmsg").textContent = "The receipt could not be saved in this browser."; });
+});
+})();
+</script>
+</body>
+</html>
